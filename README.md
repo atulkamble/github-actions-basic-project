@@ -1,117 +1,40 @@
-Here’s a **basic GitHub Actions project setup** you can use to start automating builds, tests, or deployments.
+# GitHub Actions Basic Project
 
----
+Learn how GitHub Actions runs a Python app and its tests on an Ubuntu runner.
 
-## 📂 Project Structure
+## 1. Run locally
 
-```
-github-actions-basic-project/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── src/
-│   └── main.py
-├── tests/
-│   └── test_main.py
-├── requirements.txt
-└── README.md
-```
+Install Git and Python 3.12. Run these commands from the repository root after cloning.
 
----
-
-## ⚙️ Example Workflow (`.github/workflows/ci.yml`)
-
-```yaml
-name: CI Pipeline
-
-on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      # Checkout the repository
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      # Setup Python
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: "3.10"
-
-      # Install dependencies
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      # Run tests
-      - name: Run tests
-        run: |
-          pytest --maxfail=1 --disable-warnings -q
-```
-
----
-
-## 🐍 Example Python File (`src/main.py`)
-
-```python
-def add(a, b):
-    return a + b
-
-if __name__ == "__main__":
-    print("2 + 3 =", add(2, 3))
-```
-
----
-
-## ✅ Example Test (`tests/test_main.py`)
-
-```python
-from src.main import add
-
-def test_add():
-    assert add(2, 3) == 5
-```
-
----
-
-## 📦 `requirements.txt`
-
-```txt
-pytest
-```
-
----
-
-## 📖 README.md
-
-````markdown
-# GitHub Actions Basic Project 🚀
-
-This is a basic project demonstrating how to set up **GitHub Actions** for CI.
-
-### Features:
-- Runs on push & PR to `main`
-- Installs dependencies
-- Runs Python tests with `pytest`
-
-### Run Locally
 ```bash
+git clone https://github.com/atulkamble/github-actions-basic-project.git
+cd github-actions-basic-project
+python -m venv .venv
+```
+
+Activate the virtual environment with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in PowerShell. If your system uses `python3`, use it to create the environment.
+
+```bash
+python -m pip install -r requirements.txt
 python src/main.py
-pytest
-````
-
+python -m pytest -q
 ```
 
----
+Expected results are `2 + 3 = 5` and `1 passed`.
 
-👉 This will give you a minimal **CI pipeline** on GitHub Actions.  
-Would you like me to extend this to include **build + Docker + deployment** (like pushing to Docker Hub or deploying to AWS/Azure)?
-```
+## 2. Run on GitHub
+
+In your repository or fork, open **Actions → Python CI → Run workflow**, select `main`, and run it. Enable workflows first if GitHub prompts you on a fork.
+
+The workflow also runs on pushes to `main` and on pull requests targeting `main`. Open a run and select the **test** job to see checkout, Python setup, dependency installation, app output, and test results.
+
+## 3. Demonstrate a failed check
+
+On a practice branch in your fork, change `return a + b` to `return a - b` in `src/main.py`. Push the change and open a pull request targeting your fork's `main`. The **Run tests** step fails because the result is `-1` and the test expects `5`. Restore the addition and push again to see the check pass.
+
+| File | Purpose |
+| --- | --- |
+| `.github/workflows/ci.yml` | Defines the triggers, runner, and steps |
+| `src/main.py` | Runs the addition example |
+| `tests/test_main.py` | Verifies the addition result |
+| `requirements.txt` | Pins the pytest version |
