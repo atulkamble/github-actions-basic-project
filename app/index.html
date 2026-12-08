@@ -1,14 +1,201 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python Web App</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stockroom | Inventory</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#192436;background:#f3f5fa;line-height:1.45;font-size:15px;--muted:#566478;--line:#e4e8f0;--brand:#4937ae}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8068e8;outline-offset:3px}
+header{background:#182136;color:white}.bar,main{max-width:1320px;margin:auto;padding-inline:clamp(18px,4vw,56px)}.bar{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:19px;letter-spacing:-.4px}.mark{display:grid;place-items:center;width:36px;height:36px;background:#6651d1;border-radius:10px;font-size:20px}.bar small{color:#c7d0e3}main{padding-block:36px 52px}.intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px}h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.05em;margin-bottom:8px}h2{font-size:20px;letter-spacing:-.03em}.muted{color:var(--muted)}.button{border:1px solid #dce1ec;border-radius:9px;padding:9px 14px;background:white;color:#222e42;font-weight:650;white-space:nowrap}.primary{background:var(--brand);color:white;border-color:var(--brand)}.primary:hover{background:#392990}.button:not(.primary):hover{background:#f0edff}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 24px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #20294308}.card{padding:16px 18px}.card dt{font-weight:650;color:var(--muted);font-size:13px}.card dd{margin:6px 0 0;font-weight:750;font-size:clamp(19px,3vw,30px);letter-spacing:-.04em;overflow-wrap:anywhere}.card:nth-child(3) dd{color:#98530c}.panel-top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;gap:12px}.filters{display:flex;gap:10px;flex-wrap:wrap;padding:0 20px 16px}.filters input{flex:1;min-width:min(100%,210px)}input,select{border:1px solid #dce1ec;border-radius:8px;padding:9px 11px;color:inherit;background:#fff;min-width:0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:12px 16px;border-top:1px solid var(--line)}th{background:#f7f8fc;color:#4a586f;font-size:12px;letter-spacing:.025em}td:first-child,th:first-child{padding-left:20px}.item-name{font-weight:700;white-space:normal;min-width:145px}.sku{display:block;font-size:12px;color:var(--muted);font-weight:500;overflow-wrap:anywhere}.badge{display:inline-block;border-radius:30px;background:#e6f6ed;color:#176244;padding:4px 10px;font-size:12px;font-weight:700}.low{background:#fff2d8;color:#854509}.out{background:#fce9ec;color:#a12543}.actions{display:flex;gap:8px}.actions button{padding:5px 9px;font-size:13px}.delete{color:#9c2441}.empty{text-align:center;padding:36px;color:var(--muted)}dialog{border:1px solid var(--line);border-radius:16px;width:min(520px,calc(100% - 24px));padding:22px;color:inherit;box-shadow:0 20px 65px #171d4350}dialog::backdrop{background:#131b36a0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.fields label{display:grid;gap:5px;font-weight:650;font-size:13px}.wide{grid-column:1/-1}.buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.message{color:#9c2441;padding-bottom:4px}.message:empty{display:none}footer{margin-top:16px;font-size:13px}
+@media(max-width:680px){main{padding-top:24px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{align-items:flex-start}.panel-top{padding-inline:14px}.filters{padding-inline:14px}.bar small{display:none}}
+@media(max-width:420px){.intro{flex-direction:column}.fields{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-  <main>
-    <h1>Python Web App</h1>
-    <p>Sample calculation: 2 + 3 = 5</p>
-  </main>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true">▦</span>Stockroom</div><small>Inventory workspace</small></div></header>
+<main>
+  <div class="intro"><div><h1>Inventory overview</h1><p class="muted">Track products, stock levels, and inventory value.</p></div><button type="button" class="button primary" id="add">+ Add product</button></div>
+  <dl class="stats">
+    <div class="card"><dt>Products</dt><dd id="products">0</dd></div>
+    <div class="card"><dt>Units in stock</dt><dd id="units">0</dd></div>
+    <div class="card"><dt>Low or out of stock</dt><dd id="attention">0</dd></div>
+    <div class="card"><dt>Inventory value</dt><dd id="value">₹0.00</dd></div>
+  </dl>
+  <section class="panel" aria-labelledby="catalog">
+    <div class="panel-top"><h2 id="catalog">Product catalog</h2><span id="count" class="muted" aria-live="polite"></span></div>
+    <div class="filters">
+      <input type="search" id="search" aria-label="Search by product name or SKU" placeholder="Search by product name or SKU">
+      <select id="category" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="stock" aria-label="Filter by stock status"><option value="">All stock levels</option><option value="ok">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Inventory table">
+      <table>
+        <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Quantity</th><th scope="col">Unit price</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <footer class="muted">Inventory is saved in this browser. Low stock means 1–5 units.</footer>
+  <p id="storage-error" class="message" role="alert"></p>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="product-form">
+    <h2 id="editor-title">Add product</h2>
+    <div class="fields">
+      <label class="wide">Product name<input name="name" required maxlength="80" autofocus></label>
+      <label>SKU<input name="sku" required maxlength="30"></label>
+      <label>Category<input name="category" required maxlength="45"></label>
+      <label>Quantity<input name="quantity" type="number" min="0" max="9999999" step="1" required></label>
+      <label>Unit price (₹)<input name="price" type="number" min="0" max="9999999" step="0.01" required></label>
+    </div>
+    <p id="form-error" class="message" role="alert"></p>
+    <div class="buttons"><button type="button" class="button" id="cancel">Cancel</button><button class="button primary" type="submit">Save product</button></div>
+  </form>
+</dialog>
+<script>
+'use strict';
+const key = 'stockroom.github-actions-project.v1';
+const seed = [
+  {name:'USB-C Hub',sku:'EL-104',category:'Electronics',quantity:18,price:1499},
+  {name:'Wireless Mouse',sku:'EL-108',category:'Electronics',quantity:4,price:899},
+  {name:'A5 Notebook',sku:'ST-201',category:'Stationery',quantity:42,price:149},
+  {name:'Desk Organizer',sku:'OF-304',category:'Office',quantity:0,price:649},
+  {name:'Monitor Stand',sku:'OF-312',category:'Office',quantity:12,price:1299}
+];
+const get = id => document.getElementById(id);
+const currency = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
+const integer = new Intl.NumberFormat('en-IN');
+const statusLabels = {ok:'In stock',low:'Low stock',out:'Out of stock'};
+const editor = get('editor');
+const form = get('product-form');
+let editingSku = null;
+let inventory = seed;
+try {
+  const saved = localStorage.getItem(key);
+  if (saved !== null) inventory = JSON.parse(saved);
+  if (!Array.isArray(inventory)) throw new Error('Invalid inventory');
+} catch {
+  inventory = seed;
+  get('storage-error').textContent = 'Saved inventory could not be loaded. Sample products are shown.';
+}
+
+function stockStatus(quantity) {
+  if (quantity === 0) return 'out';
+  return quantity <= 5 ? 'low' : 'ok';
+}
+
+function save(next) {
+  try {
+    localStorage.setItem(key, JSON.stringify(next));
+  } catch {
+    get('storage-error').textContent = 'Browser storage is unavailable. Changes will be lost when you reload.';
+  }
+  inventory = next;
+  render();
+}
+
+function node(tag, content, className = '') {
+  const element = document.createElement(tag);
+  element.textContent = content;
+  element.className = className;
+  return element;
+}
+
+function action(label, product, handler, extraClass = '') {
+  const button = node('button', label, 'button ' + extraClass);
+  button.type = 'button';
+  button.setAttribute('aria-label', label + ' ' + product.name);
+  button.addEventListener('click', () => handler(product));
+  return button;
+}
+
+function render() {
+  const category = get('category');
+  const previous = category.value;
+  category.replaceChildren(new Option('All categories',''));
+  const categories = [...new Set(inventory.map(item => item.category))].sort();
+  for (const name of categories) category.add(new Option(name, name));
+  if (categories.includes(previous)) category.value = previous;
+
+  get('products').textContent = integer.format(inventory.length);
+  get('units').textContent = integer.format(inventory.reduce((sum, item) => sum + item.quantity, 0));
+  get('attention').textContent = integer.format(inventory.filter(item => stockStatus(item.quantity) !== 'ok').length);
+  const total = inventory.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
+  get('value').textContent = currency.format(total / 100);
+
+  const query = get('search').value.trim().toLowerCase();
+  const stock = get('stock').value;
+  const matches = inventory.filter(item =>
+    (!category.value || category.value === item.category) &&
+    (!stock || stockStatus(item.quantity) === stock) &&
+    (item.name.toLowerCase().includes(query) || item.sku.toLowerCase().includes(query))
+  );
+  get('count').textContent = matches.length + ' of ' + inventory.length + ' products';
+  const rows = get('rows');
+  rows.replaceChildren();
+  if (!matches.length) {
+    const row = rows.insertRow();
+    const cell = node('td', inventory.length ? 'No products match your filters.' : 'Add a product to start tracking inventory.', 'empty');
+    cell.colSpan = 6;
+    row.append(cell);
+  }
+  for (const item of matches) {
+    const row = rows.insertRow();
+    const product = node('td', item.name, 'item-name');
+    product.append(node('span', item.sku, 'sku'));
+    const badge = row.insertCell();
+    const status = stockStatus(item.quantity);
+    badge.append(node('span', statusLabels[status], 'badge ' + status));
+    row.prepend(product, node('td', item.category), node('td', integer.format(item.quantity)), node('td', currency.format(item.price)));
+    const actions = node('div', '', 'actions');
+    actions.append(action('Edit', item, openEditor), action('Delete', item, removeProduct, 'delete'));
+    row.insertCell().append(actions);
+  }
+}
+
+function openEditor(item) {
+  editingSku = item?.sku ?? null;
+  get('editor-title').textContent = item ? 'Edit product' : 'Add product';
+  get('form-error').textContent = '';
+  form.reset();
+  if (item) {
+    for (const [name, value] of Object.entries(item)) form.elements.namedItem(name).value = value;
+  }
+  editor.showModal();
+}
+
+function removeProduct(item) {
+  if (window.confirm('Delete ' + item.name + ' (' + item.sku + ')?')) {
+    save(inventory.filter(product => product.sku !== item.sku));
+  }
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = Object.fromEntries(new FormData(form));
+  const name = fields.name.trim();
+  const sku = fields.sku.trim().toUpperCase();
+  const category = fields.category.trim();
+  if (!name || !sku || !category) {
+    get('form-error').textContent = 'Enter a product name, SKU, and category.';
+    return;
+  }
+  if (inventory.some(item => item.sku === sku && item.sku !== editingSku)) {
+    get('form-error').textContent = 'This SKU already belongs to another product.';
+    return;
+  }
+  const item = {name, sku, category, quantity:Number(fields.quantity), price:Number(fields.price)};
+  const next = editingSku === null ? [...inventory, item] : inventory.map(product => product.sku === editingSku ? item : product);
+  save(next);
+  editor.close();
+});
+get('add').addEventListener('click', () => openEditor());
+get('cancel').addEventListener('click', () => editor.close());
+get('search').addEventListener('input', render);
+get('category').addEventListener('change', render);
+get('stock').addEventListener('change', render);
+render();
+</script>
 </body>
 </html>
