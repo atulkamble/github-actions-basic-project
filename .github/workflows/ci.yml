@@ -1,4 +1,4 @@
-name: Python CI
+name: Python Web App CI
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  docker:
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
@@ -19,16 +19,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
+      - name: Build Docker image
+        run: docker build -t python-webapp .
 
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt
-
-      - name: Run the app
-        run: python src/main.py
-
-      - name: Run tests
-        run: python -m pytest -q
+      - name: Smoke-test web app
+        run: |
+          docker run --detach --name python-webapp --publish 127.0.0.1:8000:8000 python-webapp
+          trap 'docker logs python-webapp; docker rm --force python-webapp' EXIT
+          response=$(curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:8000/)
+          test "$response" = '2 + 3 = 5'
