@@ -1,22 +1,22 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
 
 
-def add(a, b):
-    return a + b
+INDEX_HTML = Path(__file__).with_name("index.html").read_bytes()
 
 
 class WebApp(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path != "/":
+        if urlsplit(self.path).path not in ("/", "/index.html"):
             self.send_error(404)
             return
 
-        body = f"2 + 3 = {add(2, 3)}\n".encode("utf-8")
         self.send_response(200)
-        self.send_header("Content-Type", "text/plain; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(INDEX_HTML)))
         self.end_headers()
-        self.wfile.write(body)
+        self.wfile.write(INDEX_HTML)
 
 
 if __name__ == "__main__":
