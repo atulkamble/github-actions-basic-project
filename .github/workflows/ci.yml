@@ -28,3 +28,9 @@ jobs:
           trap 'docker logs python-webapp; docker rm --force python-webapp' EXIT
           curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 --output served-index.html http://127.0.0.1:8000/
           cmp app/index.html served-index.html
+          for file in stockroom.webp parcel-poster.webp parcel-loop.mp4; do
+            curl --fail --silent --show-error "http://127.0.0.1:8000/media/$file" --output served-media
+            cmp "app/media/$file" served-media
+          done
+          curl --fail --silent --show-error --range 0-15 http://127.0.0.1:8000/media/parcel-loop.mp4 --output served-range
+          head -c 16 app/media/parcel-loop.mp4 | cmp - served-range

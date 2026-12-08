@@ -120,12 +120,37 @@ footer { margin-top: 14px; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .button { transition: none; }
 }
+
+.intro { align-items: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 48px); }
+.intro-copy .button { margin-top: 19px; }
+.hero-media { display: grid; grid-template-columns: 1.05fr 1fr; gap: 8px; min-width: 0; }
+.hero-media img, .hero-media video {
+  display: block; width: 100%; height: clamp(132px, 17vw, 205px); object-fit: cover;
+  border: 1px solid #24163540; border-radius: 16px; background: #e4d3ff;
+}
+.hero-media video { background: #fac2b3; }
+@media (max-width: 760px) {
+  .intro { grid-template-columns: minmax(0, 1fr); }
+  .hero-media img, .hero-media video { height: clamp(120px, 32vw, 205px); }
+}
 </style>
 </head>
 <body>
 <header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true">▦</span>Stockroom</div><small>Inventory workspace</small></div></header>
 <main>
-  <div class="intro"><div><h1>Inventory overview</h1><p class="muted">Track products, stock levels, and inventory value.</p></div><button type="button" class="button primary" id="add">+ Add product</button></div>
+  <div class="intro">
+    <div class="intro-copy">
+      <h1>Inventory overview</h1>
+      <p class="muted">Track products, stock levels, and inventory value.</p>
+      <button type="button" class="button primary" id="add">+ Add product</button>
+    </div>
+    <div class="hero-media">
+      <img src="media/stockroom.webp" alt="Lilac shipping boxes, lime packing paper, and cobalt accessories" width="640" height="426" fetchpriority="high">
+      <video controls playsinline loop muted preload="none" poster="media/parcel-poster.webp" width="640" height="426" aria-label="Play a silent studio clip of colorful parcels">
+        <source src="media/parcel-loop.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
   <dl class="stats">
     <div class="card"><dt>Products</dt><dd id="products">0</dd></div>
     <div class="card"><dt>Units in stock</dt><dd id="units">0</dd></div>
