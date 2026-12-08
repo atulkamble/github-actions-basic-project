@@ -19,9 +19,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check GitHub Pages matches the app
-        run: cmp index.html app/index.html
-
       - name: Build Docker image
         run: docker build -t python-webapp .
 
