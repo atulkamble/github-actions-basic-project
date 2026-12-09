@@ -1,3 +1,34 @@
+```
+// git
+cd Downloads
+git clone https://github.com/atulkamble/github-actions-project.git
+cd github-actions-project
+
+// docker
+docker buildx build --platform linux/arm64,linux/amd64 -t docker.io/atuljkamble/github-actions-project:latest --load --push .
+docker images
+docker run -d -p 8000:8000 atuljkamble/github-actions-project:latest
+docker container ls
+http://localhost:8000/
+
+// kubernetes
+eksctl create cluster --name mycluster --region us-east-1 --nodegroup-name mynodes --node-type t3.medium --nodes 2 --nodes-min 2 --nodes-max 2 --managed
+
+aws eks update-kubeconfig --name mycluster --region us-east-1
+
+
+kubectl get nodes 
+kubectl apply -f deployment.yml
+kubectl get deployments
+kubectl get pods
+kubectl get svc
+kubectl apply -f services.yml
+kubectl get svc inventory-app
+kubectl get endpointslices -l kubernetes.io/service-name=inventory-app
+
+http://ac710b40e88644c32992937afa70ed32-1158616037.us-east-1.elb.amazonaws.com/
+```
+
 **Deploy to Amazon EKS from GitHub Actions**
 
 1. **AWS IAM** — Add GitHub as an OIDC provider. Create a deployment role that trusts your repository’s `main` branch and grants `eks:DescribeCluster` on your cluster. [GitHub Docs](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws?ref=blog.rowanudell.com\&utm_source=chatgpt.com)
