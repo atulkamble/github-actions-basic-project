@@ -27,6 +27,8 @@ kubectl get svc inventory-app
 kubectl get endpointslices -l kubernetes.io/service-name=inventory-app
 
 http://ac710b40e88644c32992937afa70ed32-1158616037.us-east-1.elb.amazonaws.com/
+
+eksctl delete cluster --name mycluster --region us-east-1
 ```
 
 **Deploy to Amazon EKS from GitHub Actions**
