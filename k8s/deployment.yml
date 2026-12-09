@@ -15,7 +15,7 @@ spec:
       containers:
         - name: inventory-app
           # Build and load this image into the cluster, or use a registry image.
-          image: github-actions-project:1.0
+          image: docker.io/atuljkamble/github-actions-project:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
