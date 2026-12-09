@@ -3,10 +3,11 @@ kind: Service
 metadata:
   name: inventory-app
 spec:
-  type: ClusterIP
+  type: LoadBalancer
   selector:
     app: inventory-app
   ports:
     - name: http
+      protocol: TCP
       port: 80
       targetPort: http
